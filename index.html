@@ -58,6 +58,9 @@
   aside nav button.on { background: rgba(139, 92, 246, .16); color: var(--ink); box-shadow: inset 2px 0 0 var(--acc); }
   aside nav button[data-st]::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--st); vertical-align: 2px; }
   aside nav .empty { padding: 2px 16px; color: var(--dim); font-style: italic; }
+  aside nav button.go-row { color: var(--fn); }
+  aside nav button.go-row::before { content: '↗ '; }
+  .tab .nm i { font-style: normal; color: var(--dim); font-size: 11px; }
   .scrim { display: none; }
   .ed { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; }
   .tabs { display: flex; flex-wrap: wrap; min-height: 36px; background: var(--side); }
@@ -173,19 +176,29 @@
         about: String(a.about || '').trim(),
         status: STATUS[a.status] ? a.status : 'live',
         added: /^\d{4}-\d{2}-\d{2}$/.test(a.added || '') ? a.added : '',
-        // a website's file is its domain (rajeeh.com), an app's is its-name.app
-        slug: type === 'site' ? u.hostname.replace(/^www\./, '') : slugify(name) + '.app'
+        // a website's folder is its domain (rajeeh.com), an app's is its name
+        slug: type === 'site' ? u.hostname.replace(/^www\./, '') : slugify(name)
       };
     } catch (e) { return null; }
   }).filter(Boolean);
   const used = new Set();
-  for (const a of APPS) { let s = a.slug, n = 2; while (used.has(s)) s = `${n++}-${a.slug}`; used.add(s); a.slug = s; }
-  const appPath = a => `projects/${a.slug}`;
-  const APP_AT = Object.fromEntries(APPS.map(a => [appPath(a), a]));
+  for (const a of APPS) { let s = a.slug, n = 2; while (used.has(s)) s = `${n++}-${a.slug}`; used.add(s); a.slug = s; a.dir = `projects/${s}`; }
   const noun = a => a.type === 'site' ? 'site' : 'app';
+
+  /* each project folder holds README.md (its own file in the repo, or one built from its entry) and open.url */
+  const autoReadme = a => [`# ${a.name}`, `${a.host} · ${a.type === 'site' ? 'website' : 'app'}`, a.about, `## links\n\n- ${a.url}`].filter(Boolean).join('\n\n');
+  await Promise.all(APPS.map(async a => {
+    try {
+      const r = await fetch(`/${a.dir}/README.md`, { cache: 'no-cache' });
+      if (r.ok && !/html/i.test(r.headers.get('content-type') || '')) a.readme = (await r.text()).replace(/\r\n?/g, '\n').trimEnd();
+    } catch (e) {}
+    if (!a.readme) a.readme = autoReadme(a);
+  }));
+  const APP_AT = Object.fromEntries(APPS.map(a => [`${a.dir}/open.url`, a]));
 
   /* what changed on the site itself; projects are added from projects.json */
   const SITE_LOG = [
+    ['2026-11-29', 'every project gets a folder: README.md + open.url'],
     ['2026-11-29', 'projects/ added: everything I build gets a file you can open'],
     ['2026-11-29', 'long lines wrap, nothing scrolls sideways'],
     ['2026-11-29', 'explorer is clickable, files open in tabs'],
@@ -202,7 +215,7 @@
 
 My development page: everything I build, in one place.
 
-Each project gets its own file in projects/. Open one to see what it is, then press "Open" to visit it in a new tab.
+Each project has its own folder in projects/. Read its README.md to see what it is, or open open.url to visit it in a new tab.
 
 ## projects
 
@@ -212,7 +225,8 @@ ${APPS.length ? APPS.map(a => `- ${a.name}: ${a.host} (${a.status})`).join('\n')
 
 1. build it
 2. add it to projects.json
-3. it shows up in projects/, ready to open`,
+3. give it a README.md
+4. it shows up in projects/, ready to open`,
     'src/index.ts': `// index.ts: how abdullah.dev works
 import registry from '../projects.json'
 
@@ -227,21 +241,23 @@ interface Project {
   added: string          // YYYY-MM-DD
 }
 
-// every entry in projects.json becomes a file in projects/
-// a website is named by its domain, an app by its name
-export const files = registry.projects.map((p: Project) =>
-  p.type === 'site' ? \`projects/\${domain(p.url)}\` : \`projects/\${slug(p.name)}.app\`
-)
+// every entry in projects.json becomes a folder in projects/
+// named by its domain (a website) or its name (an app)
+export const files = registry.projects.flatMap((p: Project) => [
+  \`projects/\${folder(p)}/README.md\`,  // what it is
+  \`projects/\${folder(p)}/open.url\`,   // a button that opens it
+])
 
-// open the file to see what it is, then visit it
+// open.url: see what it is, then visit it in a new tab
 export function open(p: Project) {
   window.open(p.url, '_blank', 'noopener')
 }`,
-    'projects.json': JSON.stringify({ projects: APPS.map(({ slug, host, ...a }) => a) }, null, 2),
+    'projects.json': JSON.stringify({ projects: APPS.map(({ slug, host, dir, readme, ...a }) => a) }, null, 2),
     'CHANGELOG.md': changelog()
   };
+  for (const a of APPS) FILES[`${a.dir}/README.md`] = a.readme;
   const ROOT = { name: 'abdullah.dev', open: true, kids: [
-    { name: 'projects', open: true, kids: APPS.map(a => ({ name: a.slug, st: a.status })) },
+    { name: 'projects', open: true, kids: APPS.map(a => ({ name: a.slug, st: a.status, open: APPS.length <= 3, kids: [{ name: 'README.md' }, { name: 'open.url', go: true }] })) },
     { name: 'src', open: false, kids: [{ name: 'index.ts' }] },
     { name: 'CHANGELOG.md' },
     { name: 'projects.json' },
@@ -249,8 +265,9 @@ export function open(p: Project) {
   ] };
   const START = 'README.md';
   const LANGS = { ts: ['TS', 'TypeScript'], json: ['{}', 'JSON'], md: ['MD', 'Markdown'], proj: ['↗', 'Project'] };
-  const kind = p => p.startsWith('projects/') ? 'proj' : p.endsWith('.md') ? 'md' : p.endsWith('.json') ? 'json' : 'ts';
+  const kind = p => p in APP_AT ? 'proj' : p.endsWith('.md') ? 'md' : p.endsWith('.json') ? 'json' : 'ts';
   const base = p => p.split('/').pop();
+  const proj = p => p.startsWith('projects/') ? p.split('/')[1] : '';
   const exists = p => p in FILES || p in APP_AT;
 
   /* tiny syntax highlighter */
@@ -328,6 +345,7 @@ export function open(p: Project) {
     const row = (node, path, depth) => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.key = path || '/'; b.style.paddingLeft = 16 + depth * 15 + 'px';
+      if (node.st) { b.dataset.st = node.st; b.style.setProperty('--st', STATUS[node.st][0]); b.setAttribute('aria-label', `${node.name} (${STATUS[node.st][1].toLowerCase()})`); }
       if (node.kids) {
         b.className = 'd';
         b.textContent = (node.open ? '▾ ' : '▸ ') + node.name;
@@ -344,7 +362,7 @@ export function open(p: Project) {
         }
       } else {
         b.textContent = node.name;
-        if (node.st) { b.dataset.st = node.st; b.style.setProperty('--st', STATUS[node.st][0]); b.setAttribute('aria-label', `${node.name} (${STATUS[node.st][1].toLowerCase()})`); }
+        if (node.go) b.classList.add('go-row');
         if (path === cur) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
         b.addEventListener('click', () => openFile(path));
         tree.appendChild(b);
@@ -360,7 +378,8 @@ export function open(p: Project) {
       const t = document.createElement('div');
       t.className = 'tab' + (p === cur ? ' on' : '');
       t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', p === cur); t.tabIndex = 0; t.title = p;
-      t.innerHTML = `<b>${LANGS[kind(p)][0]}</b><span class="nm">${esc(base(p))}</span><button class="x" type="button" aria-label="Close ${esc(base(p))}">×</button>`;
+      const where = proj(p);
+      t.innerHTML = `<b>${LANGS[kind(p)][0]}</b><span class="nm">${esc(base(p))}${where ? ` <i>${esc(where)}</i>` : ''}</span><button class="x" type="button" aria-label="Close ${esc(base(p))}${where ? ' in ' + esc(where) : ''}">×</button>`;
       t.addEventListener('click', e => e.target.closest('.x') ? closeFile(p) : openFile(p));
       t.addEventListener('keydown', e => { if (e.target === t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFile(p); } });
       tabs.appendChild(t);
@@ -378,7 +397,7 @@ export function open(p: Project) {
     src.hidden = k === 'proj'; launch.hidden = k !== 'proj';
     if (k === 'proj') showApp(APP_AT[p]); else paint(FILES[p], k);
     lang.textContent = k === 'proj' ? (APP_AT[p].type === 'site' ? 'Website' : 'App') : LANGS[k][1];
-    ttl.textContent = `${base(p)} · abdullah.dev`;
+    ttl.textContent = `${base(p)} · ${proj(p) || 'abdullah.dev'}`;
     code.scrollTop = 0;
     drawTabs(); drawTree();
   };
@@ -421,7 +440,7 @@ export function open(p: Project) {
     }
     await wait(500);
     if (id !== job) return;
-    if (APPS.length) $('toastText').textContent = `${APPS.length} project${APPS.length === 1 ? '' : 's'} in projects/ · open one to visit it`;
+    if (APPS.length) $('toastText').textContent = `${APPS.length} project${APPS.length === 1 ? '' : 's'} in projects/ · open one to read about it`;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 6000);
   };
@@ -430,7 +449,14 @@ export function open(p: Project) {
   $('scrim').addEventListener('click', () => setNav(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
 
-  const fromHash = () => { try { const p = decodeURIComponent(location.hash.slice(1)); return exists(p) ? p : null; } catch (e) { return null; } };
+  const fromHash = () => {
+    try {
+      const p = decodeURIComponent(location.hash.slice(1)).replace(/\/$/, '');
+      if (exists(p)) return p;
+      const a = APPS.find(x => x.dir === p);  // older links pointed at the project itself
+      return a ? `${a.dir}/open.url` : null;
+    } catch (e) { return null; }
+  };
   addEventListener('hashchange', () => { const p = fromHash(); if (p) openFile(p); });
   const start = fromHash();
   if (start && start !== START) { if (!open.includes(start)) open.push(start); reveal(start); show(start); }
