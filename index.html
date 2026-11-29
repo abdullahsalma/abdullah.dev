@@ -171,13 +171,14 @@
       const name = String((a && a.name) || '').trim(), u = new URL(String(a.url));
       if (!name || !/^https?:$/.test(u.protocol)) return null;
       const type = a.type === 'site' ? 'site' : 'app';
+      const domain = u.hostname.replace(/^www\./, '');
       return {
-        name, url: u.href, host: u.host, type,
+        name, url: u.href, host: u.host, domain, type,
         about: String(a.about || '').trim(),
         status: STATUS[a.status] ? a.status : 'live',
         added: /^\d{4}-\d{2}-\d{2}$/.test(a.added || '') ? a.added : '',
-        // a website's folder is its domain (rajeeh.com), an app's is its name
-        slug: type === 'site' ? u.hostname.replace(/^www\./, '') : slugify(name)
+        // folder name: "folder" if given, else a website's name without the ending (rajeeh.com → rajeeh), else the app's name
+        slug: slugify(a.folder || (type === 'site' ? domain.split('.')[0] : name))
       };
     } catch (e) { return null; }
   }).filter(Boolean);
@@ -241,8 +242,8 @@ interface Project {
   added: string          // YYYY-MM-DD
 }
 
-// every entry in projects.json becomes a folder in projects/
-// named by its domain (a website) or its name (an app)
+// every entry in projects.json becomes a folder in projects/,
+// named after the project: rajeeh, abdullahalsalma, ...
 export const files = registry.projects.flatMap((p: Project) => [
   \`projects/\${folder(p)}/README.md\`,  // what it is
   \`projects/\${folder(p)}/open.url\`,   // a button that opens it
@@ -252,7 +253,7 @@ export const files = registry.projects.flatMap((p: Project) => [
 export function open(p: Project) {
   window.open(p.url, '_blank', 'noopener')
 }`,
-    'projects.json': JSON.stringify({ projects: APPS.map(({ slug, host, dir, readme, ...a }) => a) }, null, 2),
+    'projects.json': JSON.stringify({ projects: APPS.map(({ slug, host, domain, dir, readme, ...a }) => a) }, null, 2),
     'CHANGELOG.md': changelog()
   };
   for (const a of APPS) FILES[`${a.dir}/README.md`] = a.readme;
@@ -453,8 +454,11 @@ export function open(p: Project) {
     try {
       const p = decodeURIComponent(location.hash.slice(1)).replace(/\/$/, '');
       if (exists(p)) return p;
-      const a = APPS.find(x => x.dir === p);  // older links pointed at the project itself
-      return a ? `${a.dir}/open.url` : null;
+      // older links: projects/rajeeh.com, projects/rajeeh.com/README.md, or the folder itself
+      const a = APPS.find(x => [x.dir, `projects/${x.domain}`].some(d => p === d || p.startsWith(d + '/')));
+      if (!a) return null;
+      const q = `${a.dir}/${p.split('/').slice(2).join('/')}`;
+      return exists(q) ? q : `${a.dir}/open.url`;
     } catch (e) { return null; }
   };
   addEventListener('hashchange', () => { const p = fromHash(); if (p) openFile(p); });
