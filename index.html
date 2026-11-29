@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>abdullah.dev</title>
-<meta name="description" content="abdullah.dev: where my new apps launch. Open one from apps/ to try it.">
+<meta name="description" content="abdullah.dev: my development page. Everything I build, in one place.">
 <meta name="theme-color" content="#0d0a17">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://abdullah.dev/">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abdullah.dev/">
 <meta property="og:title" content="abdullah.dev">
-<meta property="og:description" content="Where my new apps launch. Open one from apps/ to try it.">
+<meta property="og:description" content="My development page. Everything I build, in one place.">
 <meta name="twitter:card" content="summary">
 <style>
   :root {
@@ -82,7 +82,7 @@
   .c { color: var(--com); font-style: italic; } .p { color: var(--prop); } .o { color: var(--op); }
   .caret { display: inline-block; width: 2px; height: 1.25em; vertical-align: -.28em; background: #f0abfc; box-shadow: 0 0 12px #f0abfc; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  /* an app file: a short streamed note, then a card that opens the app in a new tab */
+  /* a project file: a short streamed note, then a card that opens it in a new tab */
   .launch { padding: 6px 28px 28px; }
   .who { display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: 12.5px; margin-bottom: 12px; }
   .who i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-style: normal; font-size: 12px; color: #fff; background: linear-gradient(135deg, #7c3aed, #c026d3); }
@@ -152,44 +152,47 @@
   const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app';
   const day = d => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   const STATUS = {
-    pilot: ['#c084fc', 'Pilot', "It's a pilot, so expect a few rough edges."],
+    live: ['#86efac', 'Live', "It's live."],
     beta: ['#f9a8d4', 'Beta', "It's in beta: it works, and it's still changing."],
-    live: ['#86efac', 'Live', "It's live and ready to use."]
+    dev: ['#c084fc', 'In development', "It's still being built, so expect rough edges."]
   };
 
-  /* the registry is apps.json in this repo: add an entry and it shows up in apps/ */
+  /* the registry is projects.json in this repo: add an entry and it shows up in projects/ */
   let APPS = [];
   try {
-    const r = await fetch('/apps.json', { cache: 'no-cache' });
-    if (r.ok) { const j = await r.json(); if (Array.isArray(j.apps)) APPS = j.apps; }
+    const r = await fetch('/projects.json', { cache: 'no-cache' });
+    if (r.ok) { const j = await r.json(); if (Array.isArray(j.projects)) APPS = j.projects; }
   } catch (e) {}
   APPS = APPS.map(a => {
     try {
       const name = String((a && a.name) || '').trim(), u = new URL(String(a.url));
       if (!name || !/^https?:$/.test(u.protocol)) return null;
+      const type = a.type === 'site' ? 'site' : 'app';
       return {
-        name, url: u.href, host: u.host,
+        name, url: u.href, host: u.host, type,
         about: String(a.about || '').trim(),
-        status: STATUS[a.status] ? a.status : 'pilot',
-        shipped: /^\d{4}-\d{2}-\d{2}$/.test(a.shipped || '') ? a.shipped : '',
-        slug: slugify(a.slug || name)
+        status: STATUS[a.status] ? a.status : 'live',
+        added: /^\d{4}-\d{2}-\d{2}$/.test(a.added || '') ? a.added : '',
+        // a website's file is its domain (rajeeh.com), an app's is its-name.app
+        slug: type === 'site' ? u.hostname.replace(/^www\./, '') : slugify(name) + '.app'
       };
     } catch (e) { return null; }
   }).filter(Boolean);
   const used = new Set();
-  for (const a of APPS) { let s = a.slug, n = 2; while (used.has(s)) s = `${a.slug}-${n++}`; used.add(s); a.slug = s; }
-  const appPath = a => `apps/${a.slug}.app`;
+  for (const a of APPS) { let s = a.slug, n = 2; while (used.has(s)) s = `${n++}-${a.slug}`; used.add(s); a.slug = s; }
+  const appPath = a => `projects/${a.slug}`;
   const APP_AT = Object.fromEntries(APPS.map(a => [appPath(a), a]));
+  const noun = a => a.type === 'site' ? 'site' : 'app';
 
-  /* what changed on the site itself; app launches are added from apps.json */
+  /* what changed on the site itself; projects are added from projects.json */
   const SITE_LOG = [
-    ['2026-11-29', 'apps/ added: every new app gets a file you can open'],
+    ['2026-11-29', 'projects/ added: everything I build gets a file you can open'],
     ['2026-11-29', 'long lines wrap, nothing scrolls sideways'],
     ['2026-11-29', 'explorer is clickable, files open in tabs'],
     ['2026-11-29', 'abdullah.dev goes live as an editor']
   ];
   const changelog = () => {
-    const rows = [...APPS.filter(a => a.shipped).map(a => [a.shipped, `shipped ${a.name} (${a.status})`]), ...SITE_LOG];
+    const rows = [...APPS.filter(a => a.added).map(a => [a.added, `added ${a.name}: ${a.host} (${a.status})`]), ...SITE_LOG];
     const days = [...new Set(rows.map(r => r[0]))].sort().reverse();
     return '# changelog\n' + days.map(d => `\n## ${d}\n\n` + rows.filter(r => r[0] === d).map(r => '- ' + r[1]).join('\n')).join('\n');
   };
@@ -197,54 +200,56 @@
   const FILES = {
     'README.md': `# abdullah.dev
 
-Where my new apps launch.
+My development page: everything I build, in one place.
 
-Every app I pilot gets its own file in apps/. Open one to see what it does, then press "Open app" to try it in a new tab.
+Each project gets its own file in projects/. Open one to see what it is, then press "Open" to visit it in a new tab.
 
-## live now
+## projects
 
-${APPS.length ? APPS.map(a => `- ${a.name} (${a.status})`).join('\n') : '- apps/ is empty for now'}
+${APPS.length ? APPS.map(a => `- ${a.name}: ${a.host} (${a.status})`).join('\n') : '- projects/ is empty for now'}
 
-## how an app gets here
+## how a project gets here
 
 1. build it
-2. add it to apps.json
-3. it shows up in apps/, ready to open`,
+2. add it to projects.json
+3. it shows up in projects/, ready to open`,
     'src/index.ts': `// index.ts: how abdullah.dev works
-import registry from '../apps.json'
+import registry from '../projects.json'
 
-type Status = 'pilot' | 'beta' | 'live'
+type Status = 'live' | 'beta' | 'dev'
 
-interface App {
+interface Project {
   name: string
-  url: string      // where the app lives
-  about: string    // what it does, in a line or two
+  url: string            // where it lives
+  type: 'site' | 'app'
+  about: string          // what it is, in a line or two
   status: Status
-  shipped: string  // YYYY-MM-DD
+  added: string          // YYYY-MM-DD
 }
 
-// every app in apps.json becomes a file in apps/
-export const files = registry.apps.map(
-  (app: App) => \`apps/\${slug(app.name)}.app\`
+// every entry in projects.json becomes a file in projects/
+// a website is named by its domain, an app by its name
+export const files = registry.projects.map((p: Project) =>
+  p.type === 'site' ? \`projects/\${domain(p.url)}\` : \`projects/\${slug(p.name)}.app\`
 )
 
-// open the file to meet the app, then launch it
-export function launch(app: App) {
-  window.open(app.url, '_blank', 'noopener')
+// open the file to see what it is, then visit it
+export function open(p: Project) {
+  window.open(p.url, '_blank', 'noopener')
 }`,
-    'apps.json': JSON.stringify({ apps: APPS.map(({ slug, host, ...a }) => a) }, null, 2),
+    'projects.json': JSON.stringify({ projects: APPS.map(({ slug, host, ...a }) => a) }, null, 2),
     'CHANGELOG.md': changelog()
   };
   const ROOT = { name: 'abdullah.dev', open: true, kids: [
-    { name: 'apps', open: true, kids: APPS.map(a => ({ name: a.slug + '.app', st: a.status })) },
+    { name: 'projects', open: true, kids: APPS.map(a => ({ name: a.slug, st: a.status })) },
     { name: 'src', open: false, kids: [{ name: 'index.ts' }] },
-    { name: 'apps.json' },
     { name: 'CHANGELOG.md' },
+    { name: 'projects.json' },
     { name: 'README.md' }
   ] };
   const START = 'README.md';
-  const LANGS = { ts: ['TS', 'TypeScript'], json: ['{}', 'JSON'], md: ['MD', 'Markdown'], app: ['↗', 'App'] };
-  const kind = p => p.endsWith('.app') ? 'app' : p.endsWith('.md') ? 'md' : p.endsWith('.json') ? 'json' : 'ts';
+  const LANGS = { ts: ['TS', 'TypeScript'], json: ['{}', 'JSON'], md: ['MD', 'Markdown'], proj: ['↗', 'Project'] };
+  const kind = p => p.startsWith('projects/') ? 'proj' : p.endsWith('.md') ? 'md' : p.endsWith('.json') ? 'json' : 'ts';
   const base = p => p.split('/').pop();
   const exists = p => p in FILES || p in APP_AT;
 
@@ -290,15 +295,15 @@ export function launch(app: App) {
     pos.textContent = `Ln ${lines.length}, Col ${lines[last].length + 1}`;
   };
 
-  /* an app file streams a short note about the app, then offers a button that opens it in a new tab */
+  /* a project file streams a short note about it, then offers a button that opens it in a new tab */
   const showApp = async a => {
     const id = job, st = STATUS[a.status], host = a.host;
     pos.textContent = '↗ ' + host;
     launch.innerHTML =
       `<div class="who"><i aria-hidden="true">✦</i>abdullah.dev</div><p class="say"></p>` +
       `<div class="card"><div class="ic" aria-hidden="true">${esc(a.name[0].toUpperCase())}</div>` +
-      `<div class="meta"><b>${esc(a.name)}</b><span><i style="--st:${st[0]}"></i>${st[1]}${a.shipped ? ' · shipped ' + day(a.shipped) : ''} · ${esc(host)}</span></div>` +
-      `<a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Open app <span aria-hidden="true">↗</span></a></div>` +
+      `<div class="meta"><b>${esc(a.name)}</b><span><i style="--st:${st[0]}"></i>${st[1]} · ${a.type === 'site' ? 'website' : 'app'}${a.added ? ' · added ' + day(a.added) : ''} · ${esc(host)}</span></div>` +
+      `<a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Open ${noun(a)} <span aria-hidden="true">↗</span></a></div>` +
       `<p class="hint">opens in a new tab</p>`;
     const say = launch.querySelector('.say'), card = launch.querySelector('.card');
     const words = [["Here's ", 0], ...a.name.split(/(\s+)/).map(w => [w, 1]), ['. ' + [a.about, st[2]].filter(Boolean).join(' '), 0]]
@@ -339,7 +344,7 @@ export function launch(app: App) {
         }
       } else {
         b.textContent = node.name;
-        if (node.st) { b.dataset.st = node.st; b.style.setProperty('--st', STATUS[node.st][0]); b.setAttribute('aria-label', `${node.name} (${node.st})`); }
+        if (node.st) { b.dataset.st = node.st; b.style.setProperty('--st', STATUS[node.st][0]); b.setAttribute('aria-label', `${node.name} (${STATUS[node.st][1].toLowerCase()})`); }
         if (path === cur) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
         b.addEventListener('click', () => openFile(path));
         tree.appendChild(b);
@@ -370,9 +375,10 @@ export function launch(app: App) {
   const show = p => {
     const k = kind(p);
     cur = p;
-    src.hidden = k === 'app'; launch.hidden = k !== 'app';
-    if (k === 'app') showApp(APP_AT[p]); else paint(FILES[p], k);
-    lang.textContent = LANGS[k][1]; ttl.textContent = `${base(p)} · abdullah.dev`;
+    src.hidden = k === 'proj'; launch.hidden = k !== 'proj';
+    if (k === 'proj') showApp(APP_AT[p]); else paint(FILES[p], k);
+    lang.textContent = k === 'proj' ? (APP_AT[p].type === 'site' ? 'Website' : 'App') : LANGS[k][1];
+    ttl.textContent = `${base(p)} · abdullah.dev`;
     code.scrollTop = 0;
     drawTabs(); drawTree();
   };
@@ -415,7 +421,7 @@ export function launch(app: App) {
     }
     await wait(500);
     if (id !== job) return;
-    if (APPS.length) $('toastText').textContent = `${APPS.length} app${APPS.length === 1 ? '' : 's'} in apps/ · open one to launch it`;
+    if (APPS.length) $('toastText').textContent = `${APPS.length} project${APPS.length === 1 ? '' : 's'} in projects/ · open one to visit it`;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 6000);
   };
