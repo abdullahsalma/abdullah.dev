@@ -32,34 +32,45 @@
       var(--bg);
     color: var(--ink); font: 14px/1.7 var(--mono);
   }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   .win {
     position: relative; width: min(1120px, 100%);
     height: min(720px, calc(100svh - 2 * var(--pad)));
-    display: grid; grid-template-rows: 38px 1fr 26px;
+    display: grid; grid-template-rows: 38px 1fr 26px; grid-template-columns: minmax(0, 1fr);
     border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
     background: var(--panel);
     box-shadow: 0 40px 120px -30px rgba(91, 33, 182, .65), inset 0 1px 0 rgba(255, 255, 255, .03);
   }
-  .title { display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--side); border-bottom: 1px solid var(--line); color: var(--dim); font-size: 12px; }
-  .title i { width: 11px; height: 11px; border-radius: 50%; }
+  .title { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--side); border-bottom: 1px solid var(--line); color: var(--dim); font-size: 12px; }
+  .title i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
   .title i:nth-child(1) { background: #a855f7; } .title i:nth-child(2) { background: #7c3aed; } .title i:nth-child(3) { background: #4c1d95; }
-  .title span { flex: 1; text-align: center; margin-right: 50px; }
-  .main { display: grid; grid-template-columns: 230px 1fr; min-height: 0; }
+  .title span { flex: 1; text-align: center; margin-right: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu { display: none; position: absolute; right: 8px; top: 5px; height: 27px; padding: 0 10px; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--mute); font-size: 12px; }
+  .menu:hover, .menu:focus-visible { color: var(--ink); border-color: var(--acc); outline: none; }
+  .main { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 0; }
   aside { background: var(--side); border-right: 1px solid var(--line); padding: 14px 0; font-size: 13px; color: var(--mute); overflow: auto; }
   aside h6 { font: 600 11px var(--mono); letter-spacing: .14em; color: var(--dim); padding: 0 16px 10px; text-transform: uppercase; }
-  aside div { padding: 2px 16px; white-space: nowrap; }
-  aside div.on { background: rgba(139, 92, 246, .16); color: var(--ink); box-shadow: inset 2px 0 0 var(--acc); }
-  aside .d { color: var(--kw); }
-  aside .i1 { padding-left: 30px; } aside .i2 { padding-left: 46px; }
-  .ed { display: grid; grid-template-rows: 36px 1fr; min-width: 0; min-height: 0; }
-  .tabs { display: flex; background: var(--side); border-bottom: 1px solid var(--line); }
-  .tab { padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); border-right: 1px solid var(--line); }
+  aside nav button { display: block; width: 100%; text-align: left; padding: 2px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  aside nav button:hover { background: rgba(139, 92, 246, .08); color: var(--ink); }
+  aside nav button:focus-visible { outline: 1px solid var(--acc); outline-offset: -1px; }
+  aside nav button.d { color: var(--kw); }
+  aside nav button.on { background: rgba(139, 92, 246, .16); color: var(--ink); box-shadow: inset 2px 0 0 var(--acc); }
+  .scrim { display: none; }
+  .ed { display: grid; grid-template-rows: 36px 1fr; grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; }
+  .tabs { display: flex; background: var(--side); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); border-right: 1px solid var(--line); cursor: pointer; user-select: none; }
+  .tab:hover { color: var(--mute); }
+  .tab:focus-visible { outline: 1px solid var(--acc); outline-offset: -1px; }
   .tab.on { background: var(--panel); color: var(--ink); box-shadow: inset 0 2px 0 var(--acc); }
   .tab b { color: #a78bfa; font-size: 11px; }
-  .code { display: grid; grid-template-columns: 60px 1fr; overflow: auto; padding: 18px 0; font-size: clamp(13px, 1.45vw, 17px); line-height: 1.75; }
+  .tab .x { width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; font-size: 14px; line-height: 1; opacity: 0; }
+  .tab:hover .x, .tab.on .x { opacity: .6; }
+  .tab .x:hover, .tab .x:focus-visible { opacity: 1; background: rgba(255, 255, 255, .08); outline: none; }
+  .code { display: grid; grid-template-columns: 60px 1fr; align-content: start; overflow: auto; padding: 18px 0; font-size: clamp(13px, 1.45vw, 17px); line-height: 1.75; }
   .gut { color: #3f3463; text-align: right; padding-right: 20px; user-select: none; }
   .gut div.cur { color: var(--mute); }
-  pre { font: inherit; white-space: pre; color: var(--prop); }
+  pre { font: inherit; white-space: pre; color: var(--prop); padding-right: 24px; }
   .k { color: var(--kw); } .f { color: var(--fn); } .s { color: var(--str); } .n { color: var(--num); }
   .c { color: var(--com); font-style: italic; } .p { color: var(--prop); } .o { color: var(--op); }
   .caret { display: inline-block; width: 2px; height: 1.25em; vertical-align: -.28em; background: #f0abfc; box-shadow: 0 0 12px #f0abfc; animation: blink 1s steps(1) infinite; }
@@ -67,7 +78,7 @@
   .status { display: flex; align-items: center; gap: 18px; padding: 0 12px; background: linear-gradient(90deg, #6d28d9, #a21caf); color: #f5f3ff; font-size: 12px; white-space: nowrap; overflow: hidden; }
   .status .sp { flex: 1; }
   .toast {
-    position: absolute; right: 18px; bottom: 44px; display: flex; align-items: center; gap: 10px;
+    position: absolute; right: 18px; bottom: 44px; display: flex; align-items: center; gap: 10px; pointer-events: none;
     padding: 10px 14px; border: 1px solid #3b2a5e; border-radius: 10px; background: rgba(24, 16, 44, .95);
     color: var(--ink); font-size: 12.5px; box-shadow: 0 16px 40px -10px rgba(0, 0, 0, .6);
     opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s;
@@ -75,85 +86,291 @@
   .toast.show { opacity: 1; transform: none; }
   .toast i { width: 18px; height: 18px; border-radius: 50%; background: #a855f7; display: grid; place-items: center; font-style: normal; font-size: 11px; color: #fff; }
   @media (max-width: 720px) {
-    .main { grid-template-columns: 1fr; } aside { display: none; }
+    .main { grid-template-columns: minmax(0, 1fr); }
+    aside { position: absolute; z-index: 4; top: 0; bottom: 0; left: 0; width: min(250px, 80%); transform: translateX(-102%); transition: transform .22s ease; box-shadow: 24px 0 48px -12px rgba(0, 0, 0, .7); }
+    .win.nav aside { transform: none; }
+    .scrim { display: block; position: absolute; inset: 0; z-index: 3; background: rgba(6, 4, 12, .55); opacity: 0; pointer-events: none; transition: opacity .22s; }
+    .win.nav .scrim { opacity: 1; pointer-events: auto; }
+    .menu { display: flex; }
+    .title span { text-align: left; margin: 0 76px 0 6px; }
     .status .hide { display: none; } .code { grid-template-columns: 38px 1fr; } .gut { padding-right: 10px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-  <div class="win">
-    <div class="title" aria-hidden="true"><i></i><i></i><i></i><span>abdullah.dev: playground</span></div>
+  <div class="win" id="win">
+    <div class="title"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="ttl">index.ts · abdullah.dev</span><button class="menu" id="menu" type="button" aria-label="Toggle file explorer" aria-expanded="false">☰ files</button></div>
     <div class="main">
       <aside aria-label="Files">
         <h6>Explorer</h6>
-        <div class="d">▾ abdullah.dev</div>
-        <div class="i1 d">▾ src</div>
-        <div class="i2 on">index.ts</div>
-        <div class="i2">ideas.ts</div>
-        <div class="i2">experiments.ts</div>
-        <div class="i1 d">▸ playground</div>
-        <div class="i1 d">▸ prototypes</div>
-        <div class="i1">README.md</div>
-        <div class="i1">package.json</div>
+        <nav id="tree"></nav>
       </aside>
+      <div class="scrim" id="scrim"></div>
       <section class="ed">
-        <div class="tabs"><div class="tab on"><b>TS</b> index.ts</div><div class="tab"><b>MD</b> README.md</div></div>
-        <div class="code"><div class="gut" id="gut" aria-hidden="true"></div><pre id="src" aria-label="abdullah.dev source code"></pre></div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Open files"></div>
+        <div class="code" id="code"><div class="gut" id="gut" aria-hidden="true"></div><pre id="src" aria-label="abdullah.dev source code"></pre></div>
       </section>
     </div>
-    <footer class="status"><span>⎇ main</span><span>✓ 0 problems</span><span class="sp"></span><span id="pos">Ln 1, Col 1</span><span class="hide">UTF-8</span><span class="hide">TypeScript</span><span>abdullah.dev</span></footer>
+    <footer class="status"><span>⎇ main</span><span>✓ 0 problems</span><span class="sp"></span><span id="pos">Ln 1, Col 1</span><span class="hide">UTF-8</span><span class="hide" id="lang">TypeScript</span><span class="hide">abdullah.dev</span></footer>
     <div class="toast" id="toast" role="status"><i>✓</i>build succeeded · 0 errors · deployed to abdullah.dev</div>
   </div>
 <script>
 (() => {
-  const L = [
-    [['c', '// abdullah.dev: a playground for ideas']],
-    [['k', 'import'], ['o', ' { '], ['p', 'ideas'], ['o', ', '], ['p', 'coffee'], ['o', ' } '], ['k', 'from'], ['o', ' '], ['s', "'./brain'"]],
-    [],
-    [['k', 'const'], ['o', ' '], ['p', 'abdullah'], ['o', ' = {']],
-    [['o', '  '], ['p', 'name'], ['o', ': '], ['s', "'abdullah.dev'"], ['o', ',']],
-    [['o', '  '], ['p', 'mode'], ['o', ': '], ['s', "'playground'"], ['o', ',']],
-    [['o', '  '], ['p', 'status'], ['o', ': '], ['s', "'compiling'"], ['o', ',']],
-    [['o', '  '], ['p', 'purple'], ['o', ': '], ['n', '0x8b5cf6'], ['o', ',']],
-    [['o', '}']],
-    [],
-    [['k', 'export function'], ['o', ' '], ['f', 'build'], ['o', '(idea: '], ['k', 'string'], ['o', ') {']],
-    [['o', '  '], ['k', 'return'], ['o', ' '], ['f', 'pilot'], ['o', '(idea).'], ['f', 'then'], ['o', '('], ['f', 'ship'], ['o', ')']],
-    [['o', '}']],
-    [],
-    [['p', 'ideas'], ['o', '.'], ['f', 'forEach'], ['o', '('], ['f', 'build'], ['o', ') '], ['c', '// see what sticks']]
-  ];
-  const src = document.getElementById('src'), gut = document.getElementById('gut');
-  const pos = document.getElementById('pos'), toast = document.getElementById('toast');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
-  const caret = document.createElement('span'); caret.className = 'caret';
-  let line = 1, col = 1;
-  const drawGut = () => {
-    gut.innerHTML = '';
-    for (let i = 1; i <= line; i++) {
-      const d = document.createElement('div'); d.textContent = i;
-      if (i === line) d.className = 'cur';
-      gut.appendChild(d);
-    }
-    pos.textContent = `Ln ${line}, Col ${col}`;
+  /* the "repo": every file the explorer can open */
+  const FILES = {
+    'src/index.ts': `// abdullah.dev: a playground for ideas
+import { ideas, coffee } from './brain'
+
+const abdullah = {
+  name: 'abdullah.dev',
+  mode: 'playground',
+  status: 'compiling',
+  purple: 0x8b5cf6,
+}
+
+export function build(idea: string) {
+  return pilot(idea).then(ship)
+}
+
+ideas.forEach(build) // see what sticks
+
+// psst: the files are real. click around.`,
+    'src/ideas.ts': `// ideas.ts: the backlog nobody asked for
+export const ideas: string[] = [
+  'a toaster with a REST API',
+  'dark mode for real life',
+  'a linter for emails',
+  'rewrite it in rust (again)',
+  'todo app #4,812',
+  'teach the coffee machine to deploy',
+]
+
+// TODO: pick one. finish it.
+// TODO: stop adding ideas to this file`,
+    'src/experiments.ts': `// experiments.ts: handle with care
+type Status = 'works' | 'works on my machine' | 'on fire'
+
+export const experiments: Record<string, Status> = {
+  'purple-everything': 'works',
+  'ai-pair-programming': 'works on my machine',
+  'deploy-on-friday': 'on fire',
+  'naming-things': 'on fire',
+}
+
+export async function run(name: string) {
+  try {
+    return await pilot(name)
+  } catch {
+    return 'it worked yesterday'
+  }
+}`,
+    'playground/sandbox.ts': `// sandbox.ts: anything goes in here
+console.log('hello, world') // tradition
+
+const answer = 42
+const question = undefined // still loading
+
+export default () => answer ?? question`,
+    'playground/notes.md': `# notes
+
+- purple is a personality
+- ship small, ship often
+- the 2 hard problems:
+  1. naming things
+  2. cache invalidation
+  3. off-by-one errors`,
+    'prototypes/alpha.ts': `// alpha.ts: rough, ugly, works
+export const alpha = () => 'it compiles. ship it.'
+
+// known issues: yes`,
+    'prototypes/next.ts': `// next.ts: whatever comes next
+export let next: Idea | undefined
+
+// still thinking...`,
+    'README.md': `# abdullah.dev
+
+A playground for ideas, prototypes & side quests.
+
+## rules
+
+1. build it
+2. break it
+3. build it again
+
+## status
+
+- [x] domain
+- [x] purple
+- [x] editor
+- [ ] a plan`,
+    'package.json': `{
+  "name": "abdullah.dev",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "think --hard",
+    "build": "pilot && ship",
+    "test": "echo it works on my machine"
+  },
+  "dependencies": {
+    "coffee": "^∞",
+    "ideas": "latest",
+    "sleep": "optional"
+  }
+}`
   };
-  (async () => {
-    src.appendChild(caret); drawGut();
-    await wait(600);
-    for (let li = 0; li < L.length; li++) {
-      for (const [cls, txt] of L[li]) {
-        const s = document.createElement('span'); s.className = cls; src.insertBefore(s, caret);
-        if (reduce) { s.textContent = txt; col += txt.length; continue; }
-        for (const ch of txt) { s.textContent += ch; col++; pos.textContent = `Ln ${line}, Col ${col}`; await wait(8 + Math.random() * 18); }
-      }
-      if (li < L.length - 1) { src.insertBefore(document.createTextNode('\n'), caret); line++; col = 1; drawGut(); await wait(110); }
+  const ROOT = { name: 'abdullah.dev', open: true, kids: [
+    { name: 'src', open: true, kids: [{ name: 'index.ts' }, { name: 'ideas.ts' }, { name: 'experiments.ts' }] },
+    { name: 'playground', open: false, kids: [{ name: 'sandbox.ts' }, { name: 'notes.md' }] },
+    { name: 'prototypes', open: false, kids: [{ name: 'alpha.ts' }, { name: 'next.ts' }] },
+    { name: 'README.md' },
+    { name: 'package.json' }
+  ] };
+  const INDEX = 'src/index.ts';
+  const LANGS = { ts: ['TS', 'TypeScript'], json: ['{}', 'JSON'], md: ['MD', 'Markdown'] };
+  const kind = p => p.endsWith('.md') ? 'md' : p.endsWith('.json') ? 'json' : 'ts';
+  const base = p => p.split('/').pop();
+
+  /* tiny syntax highlighter */
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const span = (c, t) => t ? `<span class="${c}">${esc(t)}</span>` : '';
+  const WORDS = new Set('import from export const let var function return async await try catch type default if else new as interface extends typeof true false null undefined string number boolean void any unknown never Record Promise'.split(' '));
+  const hlCode = (line, json) => {
+    const re = /(\/\/.*)|('(?:[^'\\]|\\.)*'?|"(?:[^"\\]|\\.)*"?)|(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g;
+    let out = '', m;
+    while ((m = re.exec(line))) {
+      const [t, com, str, num, id, ws] = m, rest = line.slice(re.lastIndex);
+      if (com) out += span('c', t);
+      else if (str) out += span(json && /^\s*:/.test(rest) ? 'p' : 's', t);
+      else if (num) out += span('n', t);
+      else if (id) out += span(WORDS.has(id) ? 'k' : /^\s*\(/.test(rest) ? 'f' : 'p', t);
+      else if (ws) out += t;
+      else out += span('o', t);
     }
-    drawGut();
+    return out;
+  };
+  const hlMd = line => {
+    let m;
+    if ((m = line.match(/^(#{1,6})(.*)$/))) return span('k', m[1]) + span('f', m[2]);
+    if ((m = line.match(/^(\s*)([-*]|\d+\.)(\s+)(\[[ x]\])?(.*)$/))) return m[1] + span('k', m[2]) + m[3] + span('n', m[4] || '') + span('p', m[5]);
+    return span('p', line);
+  };
+
+  const $ = id => document.getElementById(id);
+  const win = $('win'), tree = $('tree'), tabs = $('tabs'), code = $('code'), src = $('src'), gut = $('gut');
+  const pos = $('pos'), lang = $('lang'), ttl = $('ttl'), menu = $('menu'), toast = $('toast');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let open = [INDEX, 'README.md'], cur = INDEX, job = 0;
+
+  const paint = (text, k) => {
+    const lines = text.split('\n');
+    src.innerHTML = lines.map(l => k === 'md' ? hlMd(l) : hlCode(l, k === 'json')).join('\n') + '<span class="caret"></span>';
+    gut.innerHTML = lines.map((_, i) => `<div${i === lines.length - 1 ? ' class="cur"' : ''}>${i + 1}</div>`).join('');
+    pos.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
+  };
+
+  const drawTree = () => {
+    const had = tree.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    tree.textContent = '';
+    const row = (node, path, depth) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.key = path || '/'; b.style.paddingLeft = 16 + depth * 15 + 'px';
+      if (node.kids) {
+        b.className = 'd';
+        b.textContent = (node.open ? '▾ ' : '▸ ') + node.name;
+        b.setAttribute('aria-expanded', node.open);
+        b.addEventListener('click', () => { node.open = !node.open; drawTree(); });
+        tree.appendChild(b);
+        if (node.open) node.kids.forEach(k => row(k, path ? path + '/' + k.name : k.name, depth + 1));
+      } else {
+        b.textContent = node.name;
+        if (path === cur) { b.className = 'on'; b.setAttribute('aria-current', 'true'); }
+        b.addEventListener('click', () => openFile(path));
+        tree.appendChild(b);
+      }
+    };
+    row(ROOT, '', 0);
+    if (had) { const f = [...tree.children].find(b => b.dataset.key === had); if (f) f.focus(); }
+  };
+
+  const drawTabs = () => {
+    tabs.textContent = '';
+    for (const p of open) {
+      const t = document.createElement('div');
+      t.className = 'tab' + (p === cur ? ' on' : '');
+      t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', p === cur); t.tabIndex = 0; t.title = p;
+      t.innerHTML = `<b>${LANGS[kind(p)][0]}</b>${esc(base(p))}<button class="x" type="button" aria-label="Close ${esc(base(p))}">×</button>`;
+      t.addEventListener('click', e => e.target.closest('.x') ? closeFile(p) : openFile(p));
+      t.addEventListener('keydown', e => { if (e.target === t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFile(p); } });
+      tabs.appendChild(t);
+    }
+    const on = tabs.querySelector('.on');
+    if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft + on.offsetWidth - tabs.clientWidth);
+  };
+
+  const setNav = on => { win.classList.toggle('nav', on); menu.setAttribute('aria-expanded', on); };
+  const reveal = p => {
+    let n = ROOT; n.open = true;
+    for (const part of p.split('/').slice(0, -1)) { n = n.kids.find(k => k.name === part); if (!n) break; n.open = true; }
+  };
+  const show = p => {
+    const k = kind(p);
+    cur = p; paint(FILES[p], k);
+    lang.textContent = LANGS[k][1]; ttl.textContent = `${base(p)} · abdullah.dev`;
+    code.scrollTop = 0;
+    drawTabs(); drawTree();
+  };
+  const openFile = p => {
+    if (!FILES[p]) return;
+    job++;
+    if (!open.includes(p)) open.push(p);
+    reveal(p); show(p); setNav(false);
+    history.replaceState(null, '', p === INDEX ? location.pathname : '#' + p);
+  };
+  const closeFile = p => {
+    const i = open.indexOf(p);
+    if (i < 0) return;
+    open.splice(i, 1);
+    if (p !== cur) { drawTabs(); return; }
+    if (open.length) { openFile(open[Math.max(0, i - 1)]); return; }
+    job++; cur = null;
+    src.innerHTML = '<span class="c">// nothing open. pick a file from the explorer.</span>';
+    gut.innerHTML = '<div class="cur">1</div>';
+    pos.textContent = 'Ln 1, Col 1'; lang.textContent = ''; ttl.textContent = 'abdullah.dev';
+    drawTabs(); drawTree();
+    history.replaceState(null, '', location.pathname);
+  };
+
+  /* first visit: type index.ts out like someone is live-coding it */
+  const typeIndex = async () => {
+    const id = ++job, text = FILES[INDEX];
+    cur = INDEX; lang.textContent = 'TypeScript'; ttl.textContent = 'index.ts · abdullah.dev';
+    drawTabs(); drawTree();
+    if (reduce) { paint(text, 'ts'); return; }
+    paint('', 'ts');
+    await wait(600);
+    for (let i = 1; i <= text.length; i++) {
+      if (id !== job) return;
+      paint(text.slice(0, i), 'ts');
+      await wait(text[i - 1] === '\n' ? 110 : 8 + Math.random() * 18);
+    }
     await wait(500);
+    if (id !== job) return;
     toast.classList.add('show');
-  })();
+    setTimeout(() => toast.classList.remove('show'), 6000);
+  };
+
+  menu.addEventListener('click', () => setNav(!win.classList.contains('nav')));
+  $('scrim').addEventListener('click', () => setNav(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
+
+  const fromHash = () => { try { const p = decodeURIComponent(location.hash.slice(1)); return FILES[p] ? p : null; } catch (e) { return null; } };
+  addEventListener('hashchange', () => { const p = fromHash(); if (p) openFile(p); });
+  const start = fromHash();
+  if (start && start !== INDEX) { if (!open.includes(start)) open.push(start); reveal(start); show(start); }
+  else typeIndex();
 })();
 </script>
 </body>
