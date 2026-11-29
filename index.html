@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>abdullah.dev</title>
-<meta name="description" content="abdullah.dev: a playground for ideas, prototypes and side quests.">
+<meta name="description" content="abdullah.dev: where my new apps launch. Open one from apps/ to try it.">
 <meta name="theme-color" content="#0d0a17">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://abdullah.dev/">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abdullah.dev/">
 <meta property="og:title" content="abdullah.dev">
-<meta property="og:description" content="A playground for ideas, prototypes and side quests.">
+<meta property="og:description" content="Where my new apps launch. Open one from apps/ to try it.">
 <meta name="twitter:card" content="summary">
 <style>
   :root {
@@ -33,6 +33,7 @@
     color: var(--ink); font: 14px/1.7 var(--mono);
   }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
   .win {
     position: relative; width: min(1120px, 100%);
     height: min(720px, calc(100svh - 2 * var(--pad)));
@@ -55,6 +56,8 @@
   aside nav button:focus-visible { outline: 1px solid var(--acc); outline-offset: -1px; }
   aside nav button.d { color: var(--kw); }
   aside nav button.on { background: rgba(139, 92, 246, .16); color: var(--ink); box-shadow: inset 2px 0 0 var(--acc); }
+  aside nav button[data-st]::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--st); vertical-align: 2px; }
+  aside nav .empty { padding: 2px 16px; color: var(--dim); font-style: italic; }
   .scrim { display: none; }
   .ed { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; }
   .tabs { display: flex; flex-wrap: wrap; min-height: 36px; background: var(--side); }
@@ -79,6 +82,26 @@
   .c { color: var(--com); font-style: italic; } .p { color: var(--prop); } .o { color: var(--op); }
   .caret { display: inline-block; width: 2px; height: 1.25em; vertical-align: -.28em; background: #f0abfc; box-shadow: 0 0 12px #f0abfc; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
+  /* an app file: a short streamed note, then a card that opens the app in a new tab */
+  .launch { padding: 6px 28px 28px; }
+  .who { display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: 12.5px; margin-bottom: 12px; }
+  .who i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-style: normal; font-size: 12px; color: #fff; background: linear-gradient(135deg, #7c3aed, #c026d3); }
+  .say { max-width: 64ch; color: var(--ink); font-size: clamp(14px, 1.45vw, 16px); line-height: 1.75; overflow-wrap: anywhere; }
+  .say b { color: var(--fn); font-weight: 600; }
+  .card {
+    max-width: 580px; margin-top: 20px; display: flex; align-items: center; gap: 14px; padding: 14px;
+    border: 1px solid #33275a; border-radius: 12px; background: rgba(139, 92, 246, .07);
+    visibility: hidden; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s, visibility .35s;
+  }
+  .card.in { visibility: visible; opacity: 1; transform: none; }
+  .card .ic { flex: none; width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; font-size: 19px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #7c3aed, #c026d3); box-shadow: 0 8px 24px -8px rgba(192, 38, 211, .6); }
+  .card .meta { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .card .meta b { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  .card .meta span { color: var(--dim); font-size: 12.5px; overflow-wrap: anywhere; }
+  .card .meta i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--st); vertical-align: 1px; }
+  .go { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 8px; background: #7c3aed; color: #f5f3ff; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .go:hover, .go:focus-visible { background: #8b5cf6; outline: none; box-shadow: 0 0 0 3px rgba(139, 92, 246, .35); }
+  .hint { margin-top: 10px; color: var(--dim); font-size: 12px; }
   .status { display: flex; align-items: center; gap: 18px; padding: 0 12px; background: linear-gradient(90deg, #6d28d9, #a21caf); color: #f5f3ff; font-size: 12px; white-space: nowrap; overflow: hidden; }
   .status .sp { flex: 1; }
   .toast {
@@ -88,7 +111,7 @@
     opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s;
   }
   .toast.show { opacity: 1; transform: none; }
-  .toast i { width: 18px; height: 18px; border-radius: 50%; background: #a855f7; display: grid; place-items: center; font-style: normal; font-size: 11px; color: #fff; }
+  .toast i { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #a855f7; display: grid; place-items: center; font-style: normal; font-size: 11px; color: #fff; }
   @media (max-width: 720px) {
     .main { grid-template-columns: minmax(0, 1fr); }
     aside { position: absolute; z-index: 4; top: 0; bottom: 0; left: 0; width: min(250px, 80%); transform: translateX(-102%); transition: transform .22s ease; box-shadow: 24px 0 48px -12px rgba(0, 0, 0, .7); }
@@ -99,13 +122,16 @@
     .title span { text-align: left; margin: 0 76px 0 6px; }
     .status .hide { display: none; } .code { --g: 38px; --gp: 10px; }
     .tab { padding: 0 4px 0 10px; gap: 6px; } .tab:not(.on) { padding-right: 10px; } .tab:not(.on) .x { display: none; }
+    .launch { padding: 4px 16px 24px; }
+    .card { flex-wrap: wrap; } .go { width: 100%; }
+    .toast { left: 12px; right: 12px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
   <div class="win" id="win">
-    <div class="title"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="ttl">index.ts · abdullah.dev</span><button class="menu" id="menu" type="button" aria-label="Toggle file explorer" aria-expanded="false">☰ files</button></div>
+    <div class="title"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="ttl">README.md · abdullah.dev</span><button class="menu" id="menu" type="button" aria-label="Toggle file explorer" aria-expanded="false">☰ files</button></div>
     <div class="main">
       <aside aria-label="Files">
         <h6>Explorer</h6>
@@ -114,135 +140,119 @@
       <div class="scrim" id="scrim"></div>
       <section class="ed">
         <div class="tabs" id="tabs" role="tablist" aria-label="Open files"></div>
-        <div class="code" id="code"><pre id="src" aria-label="abdullah.dev source code"></pre></div>
+        <div class="code" id="code"><pre id="src" aria-label="File contents"></pre><div class="launch" id="launch" hidden></div></div>
       </section>
     </div>
-    <footer class="status"><span>⎇ main</span><span>✓ 0 problems</span><span class="sp"></span><span id="pos">Ln 1, Col 1</span><span class="hide">UTF-8</span><span class="hide" id="lang">TypeScript</span><span class="hide">abdullah.dev</span></footer>
-    <div class="toast" id="toast" role="status"><i>✓</i>build succeeded · 0 errors · deployed to abdullah.dev</div>
+    <footer class="status"><span>⎇ main</span><span>✓ 0 problems</span><span class="sp"></span><span id="pos">Ln 1, Col 1</span><span class="hide">UTF-8</span><span class="hide" id="lang">Markdown</span><span class="hide">abdullah.dev</span></footer>
+    <div class="toast" id="toast" role="status"><i>✓</i><span id="toastText">build succeeded · 0 errors · deployed to abdullah.dev</span></div>
   </div>
 <script>
-(() => {
-  /* the "repo": every file the explorer can open */
-  const FILES = {
-    'src/index.ts': `// abdullah.dev: a playground for ideas
-import { ideas, coffee } from './brain'
+(async () => {
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app';
+  const day = d => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const STATUS = {
+    pilot: ['#c084fc', 'Pilot', "It's a pilot, so expect a few rough edges."],
+    beta: ['#f9a8d4', 'Beta', "It's in beta: it works, and it's still changing."],
+    live: ['#86efac', 'Live', "It's live and ready to use."]
+  };
 
-const abdullah = {
-  name: 'abdullah.dev',
-  mode: 'playground',
-  status: 'compiling',
-  purple: 0x8b5cf6,
-}
-
-export function build(idea: string) {
-  return pilot(idea).then(ship)
-}
-
-ideas.forEach(build) // see what sticks
-
-// psst: the files are real. click around.`,
-    'src/ideas.ts': `// ideas.ts: the backlog nobody asked for
-export const ideas: string[] = [
-  'a toaster with a REST API',
-  'dark mode for real life',
-  'a linter for emails',
-  'rewrite it in rust (again)',
-  'todo app #4,812',
-  'teach the coffee machine to deploy',
-]
-
-// TODO: pick one. finish it.
-// TODO: stop adding ideas to this file`,
-    'src/experiments.ts': `// experiments.ts: handle with care
-type Status = 'works' | 'works on my machine' | 'on fire'
-
-export const experiments: Record<string, Status> = {
-  'purple-everything': 'works',
-  'ai-pair-programming': 'works on my machine',
-  'deploy-on-friday': 'on fire',
-  'naming-things': 'on fire',
-}
-
-export async function run(name: string) {
+  /* the registry is apps.json in this repo: add an entry and it shows up in apps/ */
+  let APPS = [];
   try {
-    return await pilot(name)
-  } catch {
-    return 'it worked yesterday'
-  }
-}`,
-    'playground/sandbox.ts': `// sandbox.ts: anything goes in here
-console.log('hello, world') // tradition
+    const r = await fetch('/apps.json', { cache: 'no-cache' });
+    if (r.ok) { const j = await r.json(); if (Array.isArray(j.apps)) APPS = j.apps; }
+  } catch (e) {}
+  APPS = APPS.map(a => {
+    try {
+      const name = String((a && a.name) || '').trim(), u = new URL(String(a.url));
+      if (!name || !/^https?:$/.test(u.protocol)) return null;
+      return {
+        name, url: u.href, host: u.host,
+        about: String(a.about || '').trim(),
+        status: STATUS[a.status] ? a.status : 'pilot',
+        shipped: /^\d{4}-\d{2}-\d{2}$/.test(a.shipped || '') ? a.shipped : '',
+        slug: slugify(a.slug || name)
+      };
+    } catch (e) { return null; }
+  }).filter(Boolean);
+  const used = new Set();
+  for (const a of APPS) { let s = a.slug, n = 2; while (used.has(s)) s = `${a.slug}-${n++}`; used.add(s); a.slug = s; }
+  const appPath = a => `apps/${a.slug}.app`;
+  const APP_AT = Object.fromEntries(APPS.map(a => [appPath(a), a]));
 
-const answer = 42
-const question = undefined // still loading
+  /* what changed on the site itself; app launches are added from apps.json */
+  const SITE_LOG = [
+    ['2026-11-29', 'apps/ added: every new app gets a file you can open'],
+    ['2026-11-29', 'long lines wrap, nothing scrolls sideways'],
+    ['2026-11-29', 'explorer is clickable, files open in tabs'],
+    ['2026-11-29', 'abdullah.dev goes live as an editor']
+  ];
+  const changelog = () => {
+    const rows = [...APPS.filter(a => a.shipped).map(a => [a.shipped, `shipped ${a.name} (${a.status})`]), ...SITE_LOG];
+    const days = [...new Set(rows.map(r => r[0]))].sort().reverse();
+    return '# changelog\n' + days.map(d => `\n## ${d}\n\n` + rows.filter(r => r[0] === d).map(r => '- ' + r[1]).join('\n')).join('\n');
+  };
 
-export default () => answer ?? question`,
-    'playground/notes.md': `# notes
-
-- purple is a personality
-- ship small, ship often
-- the 2 hard problems:
-  1. naming things
-  2. cache invalidation
-  3. off-by-one errors`,
-    'prototypes/alpha.ts': `// alpha.ts: rough, ugly, works
-export const alpha = () => 'it compiles. ship it.'
-
-// known issues: yes`,
-    'prototypes/next.ts': `// next.ts: whatever comes next
-export let next: Idea | undefined
-
-// still thinking...`,
+  const FILES = {
     'README.md': `# abdullah.dev
 
-A playground for ideas, prototypes & side quests.
+Where my new apps launch.
 
-## rules
+Every app I pilot gets its own file in apps/. Open one to see what it does, then press "Open app" to try it in a new tab.
+
+## live now
+
+${APPS.length ? APPS.map(a => `- ${a.name} (${a.status})`).join('\n') : '- apps/ is empty for now'}
+
+## how an app gets here
 
 1. build it
-2. break it
-3. build it again
+2. add it to apps.json
+3. it shows up in apps/, ready to open`,
+    'src/index.ts': `// index.ts: how abdullah.dev works
+import registry from '../apps.json'
 
-## status
+type Status = 'pilot' | 'beta' | 'live'
 
-- [x] domain
-- [x] purple
-- [x] editor
-- [ ] a plan`,
-    'package.json': `{
-  "name": "abdullah.dev",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "think --hard",
-    "build": "pilot && ship",
-    "test": "echo it works on my machine"
-  },
-  "dependencies": {
-    "coffee": "^∞",
-    "ideas": "latest",
-    "sleep": "optional"
-  }
-}`
+interface App {
+  name: string
+  url: string      // where the app lives
+  about: string    // what it does, in a line or two
+  status: Status
+  shipped: string  // YYYY-MM-DD
+}
+
+// every app in apps.json becomes a file in apps/
+export const files = registry.apps.map(
+  (app: App) => \`apps/\${slug(app.name)}.app\`
+)
+
+// open the file to meet the app, then launch it
+export function launch(app: App) {
+  window.open(app.url, '_blank', 'noopener')
+}`,
+    'apps.json': JSON.stringify({ apps: APPS.map(({ slug, host, ...a }) => a) }, null, 2),
+    'CHANGELOG.md': changelog()
   };
   const ROOT = { name: 'abdullah.dev', open: true, kids: [
-    { name: 'src', open: true, kids: [{ name: 'index.ts' }, { name: 'ideas.ts' }, { name: 'experiments.ts' }] },
-    { name: 'playground', open: false, kids: [{ name: 'sandbox.ts' }, { name: 'notes.md' }] },
-    { name: 'prototypes', open: false, kids: [{ name: 'alpha.ts' }, { name: 'next.ts' }] },
-    { name: 'README.md' },
-    { name: 'package.json' }
+    { name: 'apps', open: true, kids: APPS.map(a => ({ name: a.slug + '.app', st: a.status })) },
+    { name: 'src', open: false, kids: [{ name: 'index.ts' }] },
+    { name: 'apps.json' },
+    { name: 'CHANGELOG.md' },
+    { name: 'README.md' }
   ] };
-  const INDEX = 'src/index.ts';
-  const LANGS = { ts: ['TS', 'TypeScript'], json: ['{}', 'JSON'], md: ['MD', 'Markdown'] };
-  const kind = p => p.endsWith('.md') ? 'md' : p.endsWith('.json') ? 'json' : 'ts';
+  const START = 'README.md';
+  const LANGS = { ts: ['TS', 'TypeScript'], json: ['{}', 'JSON'], md: ['MD', 'Markdown'], app: ['↗', 'App'] };
+  const kind = p => p.endsWith('.app') ? 'app' : p.endsWith('.md') ? 'md' : p.endsWith('.json') ? 'json' : 'ts';
   const base = p => p.split('/').pop();
+  const exists = p => p in FILES || p in APP_AT;
 
   /* tiny syntax highlighter */
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const span = (c, t) => t ? `<span class="${c}">${esc(t)}</span>` : '';
   const WORDS = new Set('import from export const let var function return async await try catch type default if else new as interface extends typeof true false null undefined string number boolean void any unknown never Record Promise'.split(' '));
   const hlCode = (line, json) => {
-    const re = /(\/\/.*)|('(?:[^'\\]|\\.)*'?|"(?:[^"\\]|\\.)*"?)|(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g;
+    const re = /(\/\/.*)|('(?:[^'\\]|\\.)*'?|"(?:[^"\\]|\\.)*"?|`(?:[^`\\]|\\.)*`?)|(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g;
     let out = '', m;
     while ((m = re.exec(line))) {
       const [t, com, str, num, id, ws] = m, rest = line.slice(re.lastIndex);
@@ -263,11 +273,12 @@ A playground for ideas, prototypes & side quests.
   };
 
   const $ = id => document.getElementById(id);
-  const win = $('win'), tree = $('tree'), tabs = $('tabs'), code = $('code'), src = $('src');
+  const win = $('win'), tree = $('tree'), tabs = $('tabs'), code = $('code'), src = $('src'), launch = $('launch');
   const pos = $('pos'), lang = $('lang'), ttl = $('ttl'), menu = $('menu'), toast = $('toast');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  let open = [INDEX, 'README.md'], cur = INDEX, job = 0;
+  let open = [START], cur = START, job = 0;
+  const seen = new Set();
 
   const paint = (text, k) => {
     const lines = text.split('\n'), last = lines.length - 1;
@@ -276,7 +287,34 @@ A playground for ideas, prototypes & side quests.
       return `<span class="l${i === last ? ' cur' : ''}"${ind ? ` style="--i:${ind}"` : ''}>` +
         (k === 'md' ? hlMd(l) : hlCode(l, k === 'json')) + (i === last ? '<span class="caret"></span>' : '') + '</span>';
     }).join('');
-    pos.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
+    pos.textContent = `Ln ${lines.length}, Col ${lines[last].length + 1}`;
+  };
+
+  /* an app file streams a short note about the app, then offers a button that opens it in a new tab */
+  const showApp = async a => {
+    const id = job, st = STATUS[a.status], host = a.host;
+    pos.textContent = '↗ ' + host;
+    launch.innerHTML =
+      `<div class="who"><i aria-hidden="true">✦</i>abdullah.dev</div><p class="say"></p>` +
+      `<div class="card"><div class="ic" aria-hidden="true">${esc(a.name[0].toUpperCase())}</div>` +
+      `<div class="meta"><b>${esc(a.name)}</b><span><i style="--st:${st[0]}"></i>${st[1]}${a.shipped ? ' · shipped ' + day(a.shipped) : ''} · ${esc(host)}</span></div>` +
+      `<a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Open app <span aria-hidden="true">↗</span></a></div>` +
+      `<p class="hint">opens in a new tab</p>`;
+    const say = launch.querySelector('.say'), card = launch.querySelector('.card');
+    const words = [["Here's ", 0], ...a.name.split(/(\s+)/).map(w => [w, 1]), ['. ' + [a.about, st[2]].filter(Boolean).join(' '), 0]]
+      .flatMap(([t, b]) => b ? [[t, b]] : t.split(/(\s+)/).map(w => [w, 0])).filter(w => w[0]);
+    const html = n => words.slice(0, n).map(([t, b]) => b ? `<b>${esc(t)}</b>` : esc(t)).join('');
+    if (reduce || seen.has(a.slug)) { say.innerHTML = html(words.length); card.classList.add('in'); return; }
+    seen.add(a.slug);
+    for (let i = 1; i <= words.length; i++) {
+      if (id !== job) return;
+      say.innerHTML = html(i) + '<span class="caret"></span>';
+      if (words[i - 1][0].trim()) await wait(26 + Math.random() * 38);
+    }
+    await wait(180);
+    if (id !== job) return;
+    say.innerHTML = html(words.length);
+    card.classList.add('in');
   };
 
   const drawTree = () => {
@@ -291,10 +329,18 @@ A playground for ideas, prototypes & side quests.
         b.setAttribute('aria-expanded', node.open);
         b.addEventListener('click', () => { node.open = !node.open; drawTree(); });
         tree.appendChild(b);
-        if (node.open) node.kids.forEach(k => row(k, path ? path + '/' + k.name : k.name, depth + 1));
+        if (node.open) {
+          node.kids.forEach(k => row(k, path ? path + '/' + k.name : k.name, depth + 1));
+          if (!node.kids.length) {
+            const e = document.createElement('div');
+            e.className = 'empty'; e.style.paddingLeft = 16 + (depth + 1) * 15 + 'px'; e.textContent = 'empty';
+            tree.appendChild(e);
+          }
+        }
       } else {
         b.textContent = node.name;
-        if (path === cur) { b.className = 'on'; b.setAttribute('aria-current', 'true'); }
+        if (node.st) { b.dataset.st = node.st; b.style.setProperty('--st', STATUS[node.st][0]); b.setAttribute('aria-label', `${node.name} (${node.st})`); }
+        if (path === cur) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
         b.addEventListener('click', () => openFile(path));
         tree.appendChild(b);
       }
@@ -323,17 +369,19 @@ A playground for ideas, prototypes & side quests.
   };
   const show = p => {
     const k = kind(p);
-    cur = p; paint(FILES[p], k);
+    cur = p;
+    src.hidden = k === 'app'; launch.hidden = k !== 'app';
+    if (k === 'app') showApp(APP_AT[p]); else paint(FILES[p], k);
     lang.textContent = LANGS[k][1]; ttl.textContent = `${base(p)} · abdullah.dev`;
     code.scrollTop = 0;
     drawTabs(); drawTree();
   };
   const openFile = p => {
-    if (!FILES[p]) return;
+    if (!exists(p)) return;
     job++;
     if (!open.includes(p)) open.push(p);
     reveal(p); show(p); setNav(false);
-    history.replaceState(null, '', p === INDEX ? location.pathname : '#' + p);
+    history.replaceState(null, '', p === START ? location.pathname : '#' + p);
   };
   const closeFile = p => {
     const i = open.indexOf(p);
@@ -342,27 +390,32 @@ A playground for ideas, prototypes & side quests.
     if (p !== cur) { drawTabs(); return; }
     if (open.length) { openFile(open[Math.max(0, i - 1)]); return; }
     job++; cur = null;
+    src.hidden = false; launch.hidden = true;
     src.innerHTML = '<span class="l cur"><span class="c">// nothing open. pick a file from the explorer.</span></span>';
     pos.textContent = 'Ln 1, Col 1'; lang.textContent = ''; ttl.textContent = 'abdullah.dev';
     drawTabs(); drawTree();
     history.replaceState(null, '', location.pathname);
   };
 
-  /* first visit: type index.ts out like someone is live-coding it */
-  const typeIndex = async () => {
-    const id = ++job, text = FILES[INDEX];
-    cur = INDEX; lang.textContent = 'TypeScript'; ttl.textContent = 'index.ts · abdullah.dev';
+  /* first visit: the README streams in, word by word */
+  const streamReadme = async () => {
+    const id = ++job, text = FILES[START];
+    cur = START; lang.textContent = 'Markdown'; ttl.textContent = 'README.md · abdullah.dev';
     drawTabs(); drawTree();
-    if (reduce) { paint(text, 'ts'); return; }
-    paint('', 'ts');
-    await wait(600);
-    for (let i = 1; i <= text.length; i++) {
+    if (reduce) { paint(text, 'md'); return; }
+    paint('', 'md');
+    await wait(500);
+    let i = 0;
+    while (i < text.length) {
       if (id !== job) return;
-      paint(text.slice(0, i), 'ts');
-      await wait(text[i - 1] === '\n' ? 110 : 8 + Math.random() * 18);
+      const next = text.slice(i).search(/\s/);
+      i = next < 0 ? text.length : i + next + 1;
+      paint(text.slice(0, i), 'md');
+      await wait(text[i - 1] === '\n' ? 90 : 28 + Math.random() * 40);
     }
     await wait(500);
     if (id !== job) return;
+    if (APPS.length) $('toastText').textContent = `${APPS.length} app${APPS.length === 1 ? '' : 's'} in apps/ · open one to launch it`;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 6000);
   };
@@ -371,11 +424,11 @@ A playground for ideas, prototypes & side quests.
   $('scrim').addEventListener('click', () => setNav(false));
   addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
 
-  const fromHash = () => { try { const p = decodeURIComponent(location.hash.slice(1)); return FILES[p] ? p : null; } catch (e) { return null; } };
+  const fromHash = () => { try { const p = decodeURIComponent(location.hash.slice(1)); return exists(p) ? p : null; } catch (e) { return null; } };
   addEventListener('hashchange', () => { const p = fromHash(); if (p) openFile(p); });
   const start = fromHash();
-  if (start && start !== INDEX) { if (!open.includes(start)) open.push(start); reveal(start); show(start); }
-  else typeIndex();
+  if (start && start !== START) { if (!open.includes(start)) open.push(start); reveal(start); show(start); }
+  else streamReadme();
 })();
 </script>
 </body>
