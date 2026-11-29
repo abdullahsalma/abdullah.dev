@@ -176,7 +176,7 @@
         name, url: u.href, host: u.host, domain, type,
         about: String(a.about || '').trim(),
         status: STATUS[a.status] ? a.status : 'live',
-        added: /^\d{4}-\d{2}-\d{2}$/.test(a.added || '') ? a.added : '',
+        published: /^\d{4}-\d{2}-\d{2}$/.test(a.published || '') ? a.published : '',
         // folder name: "folder" if given, else a website's name without the ending (rajeeh.com → rajeeh), else the app's name
         slug: slugify(a.folder || (type === 'site' ? domain.split('.')[0] : name))
       };
@@ -206,7 +206,7 @@
     ['2026-11-29', 'abdullah.dev goes live as an editor']
   ];
   const changelog = () => {
-    const rows = [...APPS.filter(a => a.added).map(a => [a.added, `added ${a.name}: ${a.host} (${a.status})`]), ...SITE_LOG];
+    const rows = [...SITE_LOG, ...APPS.filter(a => a.published).map(a => [a.published, `published ${a.name}: ${a.host}`])];
     const days = [...new Set(rows.map(r => r[0]))].sort().reverse();
     return '# changelog\n' + days.map(d => `\n## ${d}\n\n` + rows.filter(r => r[0] === d).map(r => '- ' + r[1]).join('\n')).join('\n');
   };
@@ -239,7 +239,7 @@ interface Project {
   type: 'site' | 'app'
   about: string          // what it is, in a line or two
   status: Status
-  added: string          // YYYY-MM-DD
+  published: string      // YYYY-MM-DD, the day it went live
 }
 
 // every entry in projects.json becomes a folder in projects/,
@@ -320,7 +320,7 @@ export function open(p: Project) {
     launch.innerHTML =
       `<div class="who"><i aria-hidden="true">✦</i>abdullah.dev</div><p class="say"></p>` +
       `<div class="card"><div class="ic" aria-hidden="true">${esc(a.name[0].toUpperCase())}</div>` +
-      `<div class="meta"><b>${esc(a.name)}</b><span><i style="--st:${st[0]}"></i>${st[1]} · ${a.type === 'site' ? 'website' : 'app'}${a.added ? ' · added ' + day(a.added) : ''} · ${esc(host)}</span></div>` +
+      `<div class="meta"><b>${esc(a.name)}</b><span><i style="--st:${st[0]}"></i>${st[1]} · ${a.type === 'site' ? 'website' : 'app'}${a.published ? ' · published ' + day(a.published) : ''} · ${esc(host)}</span></div>` +
       `<a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Open ${noun(a)} <span aria-hidden="true">↗</span></a></div>` +
       `<p class="hint">opens in a new tab</p>`;
     const say = launch.querySelector('.say'), card = launch.querySelector('.card');
