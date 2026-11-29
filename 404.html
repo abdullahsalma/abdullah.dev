@@ -29,7 +29,7 @@
   .win {
     position: relative; width: min(1120px, 100%);
     height: min(720px, calc(100svh - 2 * var(--pad)));
-    display: grid; grid-template-rows: 38px 1fr 26px;
+    display: grid; grid-template-rows: 38px 1fr 26px; grid-template-columns: minmax(0, 1fr);
     border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
     background: var(--panel);
     box-shadow: 0 40px 120px -30px rgba(91, 33, 182, .65), inset 0 1px 0 rgba(255, 255, 255, .03);
@@ -38,8 +38,8 @@
   .title i { width: 11px; height: 11px; border-radius: 50%; }
   .title i:nth-child(1) { background: #a855f7; } .title i:nth-child(2) { background: #7c3aed; } .title i:nth-child(3) { background: #4c1d95; }
   .title span { flex: 1; text-align: center; margin-right: 50px; }
-  .main { display: grid; grid-template-columns: 230px 1fr; min-height: 0; }
-  aside { background: var(--side); border-right: 1px solid var(--line); padding: 14px 0; font-size: 13px; color: var(--mute); overflow: auto; }
+  .main { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 0; }
+  aside { background: var(--side); border-right: 1px solid var(--line); padding: 14px 0; font-size: 13px; color: var(--mute); overflow: hidden auto; }
   aside h6 { font: 600 11px var(--mono); letter-spacing: .14em; color: var(--dim); padding: 0 16px 10px; text-transform: uppercase; }
   aside div { padding: 2px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   aside a { color: inherit; text-decoration: none; }
@@ -47,16 +47,17 @@
   aside div.on { background: rgba(244, 114, 182, .12); color: var(--err); box-shadow: inset 2px 0 0 var(--err); }
   aside .d { color: var(--kw); }
   aside .i1 { padding-left: 30px; } aside .i2 { padding-left: 46px; }
-  .ed { display: grid; grid-template-rows: 36px 1fr auto; min-width: 0; min-height: 0; }
+  .ed { display: grid; grid-template-rows: 36px minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; }
   .tabs { display: flex; background: var(--side); border-bottom: 1px solid var(--line); }
   .tab { padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); border-right: 1px solid var(--line); }
   .tab.on { background: var(--panel); color: var(--err); box-shadow: inset 0 2px 0 var(--err); }
   .tab b { color: #a78bfa; font-size: 11px; }
   .tab.on b { color: var(--err); }
-  .code { display: grid; grid-template-columns: 60px 1fr; overflow: auto; padding: 18px 0; font-size: clamp(13px, 1.45vw, 17px); line-height: 1.75; }
-  .gut { color: #3f3463; text-align: right; padding-right: 20px; user-select: none; }
-  .gut div.bad { color: var(--err); }
-  pre { font: inherit; white-space: pre; color: var(--prop); }
+  .code { --g: 60px; --gp: 20px; overflow: hidden auto; padding: 18px 0; font-size: clamp(13px, 1.45vw, 17px); line-height: 1.75; }
+  pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--prop); padding-right: 24px; counter-reset: ln; }
+  .l { display: block; position: relative; min-height: 1.75em; padding-left: calc(var(--g) + var(--i, 0) * 1ch); text-indent: calc(var(--i, 0) * -1ch); }
+  .l::before { counter-increment: ln; content: counter(ln); position: absolute; left: 0; width: calc(var(--g) - var(--gp)); text-align: right; text-indent: 0; color: #3f3463; user-select: none; }
+  .l.bad::before { color: var(--err); }
   .k { color: var(--kw); } .f { color: var(--fn); } .s { color: var(--str); } .n { color: var(--num); }
   .c { color: var(--com); font-style: italic; } .p { color: var(--prop); } .o { color: var(--op); }
   .sq { text-decoration: underline wavy var(--err); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
@@ -81,8 +82,8 @@
   .toast a { color: #f5f3ff; background: #7c3aed; border-radius: 6px; padding: 4px 10px; text-decoration: none; }
   .toast a:hover, .toast a:focus-visible { background: #8b5cf6; outline: none; }
   @media (max-width: 720px) {
-    .main { grid-template-columns: 1fr; } aside { display: none; }
-    .status .hide { display: none; } .code { grid-template-columns: 38px 1fr; } .gut { padding-right: 10px; }
+    .main { grid-template-columns: minmax(0, 1fr); } aside { display: none; }
+    .status .hide { display: none; } .code { --g: 38px; --gp: 10px; }
     .toast { left: 12px; right: 12px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -105,11 +106,11 @@
       </aside>
       <section class="ed">
         <div class="tabs"><div class="tab on"><b>TS</b> 404.ts ●</div></div>
-        <div class="code"><div class="gut" id="gut" aria-hidden="true"></div><pre id="src" aria-label="404: page not found"></pre></div>
+        <div class="code"><pre id="src" aria-label="404: page not found"></pre></div>
         <div class="problems"><h6>Problems <b>1</b></h6><p><i>⊗</i><span id="err"></span><em>404.ts(2, 22)</em></p></div>
       </section>
     </div>
-    <footer class="status"><span>⎇ main</span><span>⊗ 1 problem</span><span class="sp"></span><span>Ln 2, Col 22</span><span class="hide">UTF-8</span><span class="hide">TypeScript</span><span>abdullah.dev</span></footer>
+    <footer class="status"><span>⎇ main</span><span>⊗ 1 problem</span><span class="sp"></span><span>Ln 2, Col 22</span><span class="hide">UTF-8</span><span class="hide">TypeScript</span><span class="hide">abdullah.dev</span></footer>
     <div class="toast" id="toast" role="status"><i>!</i>build failed · route not found<a href="/">&larr; back to abdullah.dev</a></div>
   </div>
 <script>
@@ -129,15 +130,17 @@
     [['o', '  '], ['k', 'return'], ['o', ' '], ['f', 'goHome'], ['o', '('], ['s', "'/'"], ['o', ')'], ['c', ' // click the button']],
     [['o', '}']]
   ];
-  const src = document.getElementById('src'), gut = document.getElementById('gut');
+  const src = document.getElementById('src');
   document.getElementById('miss').textContent = '✗ ' + (path.split('/').filter(Boolean).pop() || '???');
   document.getElementById('err').textContent = `Cannot find module ${q}.`;
   L.forEach((line, i) => {
-    for (const [cls, txt] of line) { const s = document.createElement('span'); s.className = cls; s.textContent = txt; src.appendChild(s); }
-    if (i < L.length - 1) src.appendChild(document.createTextNode('\n'));
-    const d = document.createElement('div'); d.textContent = i + 1; if (i === 1) d.className = 'bad'; gut.appendChild(d);
+    const row = document.createElement('span'); row.className = 'l' + (i === 1 ? ' bad' : '');
+    const ind = line.map(s => s[1]).join('').match(/^ */)[0].length;
+    if (ind) row.style.setProperty('--i', ind);
+    for (const [cls, txt] of line) { const s = document.createElement('span'); s.className = cls; s.textContent = txt; row.appendChild(s); }
+    if (i === L.length - 1) { const caret = document.createElement('span'); caret.className = 'caret'; row.appendChild(caret); }
+    src.appendChild(row);
   });
-  const caret = document.createElement('span'); caret.className = 'caret'; src.appendChild(caret);
   setTimeout(() => document.getElementById('toast').classList.add('show'), 350);
 })();
 </script>
