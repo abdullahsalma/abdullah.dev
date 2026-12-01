@@ -15,6 +15,14 @@
       "about": "My personal website: patents, recognition, education and more, in English and Arabic.",
       "status": "live",
       "published": "2026-07-25"
+    },
+    {
+      "name": "Dartwake",
+      "url": "https://dartwake.alasiri.dev/",
+      "type": "app",
+      "about": "Squadron battles in space, one turn at a time. Play against the computer or with friends by link.",
+      "status": "beta",
+      "published": "2026-11-28"
     }
   ]
 }
