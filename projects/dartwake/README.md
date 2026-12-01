@@ -1,6 +1,6 @@
 # Dartwake
 
-spacewar.alasiri.dev · app
+dartwake.alasiri.dev · app
 
 Squadron battles in space, one turn at a time. Plan. Go. Watch it fly.
 
@@ -14,4 +14,4 @@ Squadron battles in space, one turn at a time. Plan. Go. Watch it fly.
 
 ## links
 
-- https://spacewar.alasiri.dev
+- https://dartwake.alasiri.dev

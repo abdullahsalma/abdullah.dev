@@ -18,10 +18,10 @@
     },
     {
       "name": "Dartwake",
-      "url": "https://spacewar.alasiri.dev/",
+      "url": "https://dartwake.alasiri.dev/",
       "type": "app",
       "about": "Squadron battles in space, one turn at a time. Play against the computer or with friends by link.",
-      "status": "beta",
+      "status": "live",
       "published": "2026-11-28"
     }
   ]
